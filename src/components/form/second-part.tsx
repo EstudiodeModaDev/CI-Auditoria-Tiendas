@@ -28,7 +28,7 @@ function sanitizeQuantity(value: string) {
 }
 
 export function SecondPartForm({onOpenActionPlanModal, auditoria, causales, getItemResult, updateField, updateItemResult, loading, itemsEvaluacion, itemsEvaluacionError }: FormProps) {
-  const netoInventario = auditoria.faltantes - auditoria.sobrantes
+  const netoInventario = auditoria.sobrantes - auditoria.faltantes
 
   const updateInventoryMetric = (field: 'faltantes' | 'sobrantes' | 'trocados', rawValue: string) => {
     const nextValue = sanitizeQuantity(rawValue)
@@ -36,7 +36,7 @@ export function SecondPartForm({onOpenActionPlanModal, auditoria, causales, getI
     const nextSobrantes = field === 'sobrantes' ? nextValue : auditoria.sobrantes
 
     updateField(field, nextValue)
-    updateField('neto_inventario', nextFaltantes + nextSobrantes)
+    updateField('neto_inventario',nextSobrantes - nextFaltantes)
   }
 
   return (
