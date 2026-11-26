@@ -6,7 +6,7 @@ export function createDetalleState(itemId: number): AuditoriaDetalleDTO {
     id_item: itemId,
     cumple: null,
     observacion: '',
-    id_causal: null,
+    id_causales: [],
     cantidad_afectada: null,
   }
 }
@@ -43,7 +43,7 @@ export function updateDetalleItem(
 
     if (patch.cumple === true) {
       nextDetalle.observacion = ''
-      nextDetalle.id_causal = null
+      nextDetalle.id_causales = []
       nextDetalle.cantidad_afectada = null
     }
 

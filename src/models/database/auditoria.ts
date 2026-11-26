@@ -31,7 +31,7 @@ export type auditoriaDetalle = {
   id_auditoria: number |null,
   id_item: number,
   cumple: boolean,
-  id_causal: number | null,
+  id_causales: number[],
   cantidad_afectada: number,
   observacion: string,
 }

@@ -28,7 +28,7 @@ export type AuditoriaDetalleDTO = {
   id_item: number
   cumple: boolean | null
   observacion: string
-  id_causal?: number | null
+  id_causales?: number[]
   cantidad_afectada?: number | null
 }
 

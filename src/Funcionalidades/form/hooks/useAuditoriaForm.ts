@@ -91,7 +91,7 @@ export function useAuditoriaForm(options?: UseAuditoriaFormOptions) {
       detalle: detalleResponse.data.map((detalle) => ({
         id_item: detalle.id_item,
         cumple: detalle.cumple,
-        id_causal: detalle.id_causal,
+        id_causales: detalle.id_causales ?? [],
         cantidad_afectada: detalle.cantidad_afectada,
         observacion: detalle.observacion,
       })),

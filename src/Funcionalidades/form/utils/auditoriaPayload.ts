@@ -111,7 +111,7 @@ export function createAuditoriaDetallePayload(id_auditoria: number, formState: A
     id_auditoria: id_auditoria,
     cantidad_afectada: formState.cantidad_afectada ?? 0,
     cumple: formState.cumple ?? false,
-    id_causal: formState.id_causal ? Number( formState.id_causal) : null,
+    id_causales: (formState.id_causales ?? []).map(Number),
     id_item: formState.id_item,
     observacion: formState.observacion ?? ''
   }

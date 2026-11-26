@@ -3,7 +3,6 @@ import Select from 'react-select'
 import type { item_evaluacion } from '../../models/database/items_evaluacion'
 import type { AuditoriaDetalleDTO } from '../../models/components/DTO/auditoriaForm'
 import type { SelectOption } from '../../Funcionalidades/configs/tienda/hooks/useTiendaRelations'
-import { selectedOption } from '../../Funcionalidades/shared/react-select'
 import { buildConfigSelectStyles, buildSelectLayerProps } from '../commons/react-select-styles'
 
 type AuditItemCardProps = {
@@ -21,10 +20,6 @@ function formatOptionLabel(option: SelectOption) {
       {option.helper ? <div style={{ color: '#64748b', fontSize: '0.86rem', marginTop: 2 }}>{option.helper}</div> : null}
     </div>
   )
-}
-
-function getNumericOptionValue(option: SelectOption | null) {
-  return typeof option?.value === 'number' ? option.value : null
 }
 
 export function AuditItemCard({ item, itemResult, causales, loading, onChange }: AuditItemCardProps) {
@@ -74,17 +69,18 @@ export function AuditItemCard({ item, itemResult, causales, loading, onChange }:
       {shouldShowCausal ? (
         <label>
           <span>Causal</span>
-          <Select
+          <Select<SelectOption, true>
             inputId={`causal-${item.id_item_evaluacion ?? item.nombre}`}
             options={causales}
-            value={selectedOption(causales, itemResult?.id_causal ?? null)}
-            onChange={(selected) => onChange({ id_causal: getNumericOptionValue(selected) })}
-            placeholder="Selecciona una causal"
+            isMulti
+            value={causales.filter((option) => itemResult?.id_causales?.includes(Number(option.value)))}
+            onChange={(selected) => onChange({ id_causales: selected.map((option) => Number(option.value)) })}
+            placeholder="Selecciona una o mas causales"
             noOptionsMessage={() => 'No hay causales disponibles'}
             isClearable
             isDisabled={loading}
             {...selectLayerProps}
-            styles={buildConfigSelectStyles<SelectOption>()}
+            styles={buildConfigSelectStyles<SelectOption, true>()}
             formatOptionLabel={formatOptionLabel}
           />
         </label>

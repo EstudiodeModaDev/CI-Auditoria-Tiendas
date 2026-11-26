@@ -124,9 +124,11 @@ export function buildChecklistBlockValues(
   }
 
   const cumpleValue = detalleRow.cumple ? 1 : 0
-  const observacion = detalleRow.id_causal
-    ? getCausalDescripcion(causales, detalleRow.id_causal)
-    : detalleRow.observacion || 'Sin Novedad'
+  const causalesDescripcion = (detalleRow.id_causales ?? [])
+    .map((idCausal) => getCausalDescripcion(causales, idCausal))
+    .filter(Boolean)
+    .join(', ')
+  const observacion = causalesDescripcion || detalleRow.observacion || 'Sin Novedad'
 
   if (block.extra === 'imperfectos') {
     const porcentajeCalidad = auditoriaRecord
