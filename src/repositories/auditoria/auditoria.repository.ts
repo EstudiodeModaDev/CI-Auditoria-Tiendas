@@ -15,6 +15,7 @@ export type AuditoriaFilterOptions = {
   pageSize?: number;
   pageNumber?: number;
   pageIndex?: number
+  fecha_auditoria?: string | null
 }
 
 export type AuditoriaResult = {

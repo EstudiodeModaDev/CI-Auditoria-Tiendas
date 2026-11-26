@@ -132,6 +132,25 @@ export function useAuditoriaForm(options?: UseAuditoriaFormOptions) {
     })
   }, [])
 
+  const handleValidate = React.useCallback(async (tienda: number) => {
+    const inicio = new Date()
+    inicio.setHours(0, 0, 0, 0)
+    const fin = new Date(inicio)
+    fin.setDate(fin.getDate() + 1)
+    fin.setMilliseconds(-1) // hoy 23:59:59.999, porque el repo usa lte
+
+    const response = await repositories.auditoria.loadAll({
+      paginated: false,
+      id_tienda: tienda,
+      range: { from: inicio, to: fin },
+    })
+    if (!response.status) {
+      throw new Error(response.message ?? 'No fue posible validar la tienda.')
+    }
+
+    return (response.data?.length ?? 0) > 0 // true = ya hay auditoría hoy
+  }, [repositories.auditoria])
+
   const handleSubmit = React.useCallback(async (): Promise<{ok: boolean, data: auditoria | null, errorMessage?: string}> => {
     setSubmitting(true)
     setSubmitError(null)
@@ -150,6 +169,24 @@ export function useAuditoriaForm(options?: UseAuditoriaFormOptions) {
     }
 
     const auditoriaPayload = createAuditoriaPayload(nextState)
+
+    let yaAuditadaHoy: boolean
+    try {
+      yaAuditadaHoy = await handleValidate(Number(auditoriaPayload.id_tienda))
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'No fue posible validar la tienda.'
+      setSubmitError(message)
+      setSubmitting(false)
+      return { ok: false, data: null, errorMessage: message }
+    }
+
+    if (yaAuditadaHoy) {
+      const message = 'Esta tienda ya registra una auditoria el dia de hoy'
+      setSubmitError(message)
+      setSubmitting(false)
+      return { ok: false, data: null, errorMessage: message }
+    }
+
     const auditoriaResponse = await repositories.auditoria?.create(auditoriaPayload)
 
     if (!auditoriaResponse?.status || !auditoriaResponse.data?.id_auditoria) {
@@ -198,7 +235,7 @@ export function useAuditoriaForm(options?: UseAuditoriaFormOptions) {
       ok: true,
       data: auditoriaResponse.data,
     }
-  }, [buildSubmitState, formState, repositories.auditoria, repositories.auditoriaDetalle])
+  }, [buildSubmitState, formState, handleValidate, repositories.auditoria, repositories.auditoriaDetalle])
 
   const completion = React.useMemo(() => getCompletionScore(formState), [formState, getCompletionScore])
   const resultsSummary = React.useMemo(() => getResultsSummary(formState), [formState, getResultsSummary])
