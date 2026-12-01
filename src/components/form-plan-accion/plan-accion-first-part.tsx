@@ -80,7 +80,9 @@ export function PlanAccionFirstPartForm({
         <span>Tipo de hallazgo</span>
         <Select<SelectOption, true>
           inputId="plan-tipo-hallazgo"
-          options={causalOptions}
+          options={Array.from(
+            new Map(causalOptions.map((option) => [option.label, option])).values()
+          )}
           value={causalOptions.filter((option) => state.tipo_hallazgo.includes(String(option.label)))}
           onChange={(selected) => updateField('tipo_hallazgo', (selected ?? []).map((option) => String(option.label)))}
           placeholder="Selecciona uno o mas causales del hallazgo"
